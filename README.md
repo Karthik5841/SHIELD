@@ -1,41 +1,47 @@
-SHIELD
+# SHIELD Roadmap
 
-A digital safety app for people who want a safer internet. Android-first.
+## Protection layers (long-term vision)
+| Layer | What it does | Android feasibility | Phase |
+|---|---|---|---|
+| DNS web filtering | Blocks adult, malware, phishing, scam domains | Doable (VpnService) | V1 |
+| Device health checks | Old security patch, Play Protect off, risky settings | Doable, no VPN needed | V1.5 |
+| App permission review | Flags apps with camera, mic, location, accessibility access | Doable, limited by Google | V1.5 |
+| Unsafe Wi-Fi warning | Open or unencrypted network alert | Doable | V1.5 |
+| Parent summary | Weekly count of blocked sites on child phone | Needs backend, consent | V2a |
+| Encrypted tunnel | Protects traffic on public Wi-Fi | Needs your own servers (cost) | V2 |
+| Image-level nudity detection | On-device AI on screen content | Heavily restricted, research only | V2b (not promised) |
+| Antivirus-style app scanning | Malware signatures | Limited, needs licensed engine | Later |
 
-Status: early prototype. The app does not block anything yet. The code in prototype/ is a design preview only. Real protection is being built in android/.
+Not possible for any normal app: stopping OS exploits, inspecting inside other apps, blocking apps that use their own encrypted DNS. We never claim these.
 
-Modes
-Personal: protect your own device and build better browsing habits.
-Family: a family-focused safety experience (basic in V1).
-Repository layout
-shield-app/
-  README.md
-  prototype/
-    App.js        Expo Snack UI prototype (design reference only)
-  android/        Native Kotlin app (real protection). Added in Milestone 4.
-  docs/           Notes, privacy policy drafts, Play Store text.
-Plan
-V1 (free, supported by ads)
+## Build order (about 1 hour a day)
+### Phase 0: Setup
+- [ ] Private GitHub repo `shield-app`, push this folder
+- [ ] AWS server running, Docker installed (`scripts/setup-server.sh`)
+- [ ] Recruit 12 testers with Android phones (Play closed test needs 12 for 14 days)
+- [ ] Check Play Console registration fee
 
-Goal: a small, honest, reliable protection that works on a real Android phone.
+### Phase 1: Prove the build
+- [ ] `./scripts/build.sh` produces an APK
+- [ ] APK installs and opens on a real phone
 
-[x] UI prototype (Milestones 1 and 2 in progress)
-[ ] Block one test domain on a real device through a local VPN (DNS only)
-[ ] Adult-content blocklist stored on the device
-[ ] Protection on/off with accurate status
-[ ] Recovers after reboot and network changes
-[ ] Prominent VPN disclosure and consent screen
-[ ] Banner ad in Personal mode only
-[ ] Privacy policy and Play Store listing
-[ ] Closed test (12 testers for 14 days), then production
-V2 (premium)
-More categories and stronger blocking
-Tamper alerts
-Parent accounts and a weekly summary of what SHIELD blocked on a child's phone
-Image-level detection is a separate research task and is not promised
-Rules we follow
-Never claim real protection when only a visual simulation exists.
-Do not launch as a safety product until protection is independently tested.
-One task at a time. Test before marking it done.
-Do not spend money without discussing it first.
-Collect as little user data as possible.
+### Phase 2: Prove real blocking (riskiest part)
+- [ ] Turn SHIELD on, `example.com` fails to load in Chrome
+- [ ] Turn SHIELD off, `example.com` loads again
+- [ ] Other sites keep working while SHIELD is on
+
+### Phase 3: Make it a product
+- [ ] Real blocklist file (adult, malware, phishing only) loaded from the app
+- [ ] Foreground service and notification so Android does not kill it
+- [ ] Restart after reboot, survive Wi-Fi and data switches
+- [ ] Honest status screen
+- [ ] Port the prototype UI design into Compose
+
+### Phase 4: Release
+- [ ] In-app disclosure (done in v0.1, review wording), privacy policy
+- [ ] AdMob banner on Personal mode only (test ads first)
+- [ ] Play listing and VPN declaration form with demo video
+- [ ] 14-day closed test with 12 testers, then production
+
+### V1.5, V2 and later
+See the layer table above.
