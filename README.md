@@ -1,47 +1,45 @@
-# SHIELD Roadmap
+# SHIELD
 
-## Protection layers (long-term vision)
-| Layer | What it does | Android feasibility | Phase |
-|---|---|---|---|
-| DNS web filtering | Blocks adult, malware, phishing, scam domains | Doable (VpnService) | V1 |
-| Device health checks | Old security patch, Play Protect off, risky settings | Doable, no VPN needed | V1.5 |
-| App permission review | Flags apps with camera, mic, location, accessibility access | Doable, limited by Google | V1.5 |
-| Unsafe Wi-Fi warning | Open or unencrypted network alert | Doable | V1.5 |
-| Parent summary | Weekly count of blocked sites on child phone | Needs backend, consent | V2a |
-| Encrypted tunnel | Protects traffic on public Wi-Fi | Needs your own servers (cost) | V2 |
-| Image-level nudity detection | On-device AI on screen content | Heavily restricted, research only | V2b (not promised) |
-| Antivirus-style app scanning | Malware signatures | Limited, needs licensed engine | Later |
+Layered protection for Android phones. Built in stages, and every claim in the app is only made once that layer works and has been tested.
 
-Not possible for any normal app: stopping OS exploits, inspecting inside other apps, blocking apps that use their own encrypted DNS. We never claim these.
+> **Status: early development (v0.1).** The Android app currently blocks DNS lookups for a small test list only. It is not a finished security product.
 
-## Build order (about 1 hour a day)
-### Phase 0: Setup
-- [ ] Private GitHub repo `shield-app`, push this folder
-- [ ] AWS server running, Docker installed (`scripts/setup-server.sh`)
-- [ ] Recruit 12 testers with Android phones (Play closed test needs 12 for 14 days)
-- [ ] Check Play Console registration fee
+## Vision
+People install SHIELD because they want their phone protected, the way a company protects an employee's laptop with several layers, not one tool. Android does not let any app promise "complete" protection, so SHIELD is honest: it **blocks known dangerous websites** and **checks device health**, and adds layers over time. See [ROADMAP.md](ROADMAP.md).
 
-### Phase 1: Prove the build
-- [ ] `./scripts/build.sh` produces an APK
-- [ ] APK installs and opens on a real phone
+## Plans
+| | Free (V1) | Premium (V2) |
+|---|---|---|
+| Block adult, malware and phishing sites | Yes | Yes, more categories |
+| Device health checks (V1.5) | Yes | Yes |
+| Ads | Banner (Personal mode only, none in Family mode) | None |
+| Parent summary of blocked sites | No | Yes |
+| Encrypted tunnel (public Wi-Fi) | No | Planned |
 
-### Phase 2: Prove real blocking (riskiest part)
-- [ ] Turn SHIELD on, `example.com` fails to load in Chrome
-- [ ] Turn SHIELD off, `example.com` loads again
-- [ ] Other sites keep working while SHIELD is on
+## Repo layout
+```
+android/      Kotlin + Jetpack Compose app (the real product)
+prototype/    Expo Snack UI prototype (design reference only, put App.js here)
+scripts/      setup-server.sh (AWS box) and build.sh (Docker APK build)
+docker/       Dockerfile for our own Android build image
+docs/         Server setup notes
+ROADMAP.md    Layers, phases, rules
+```
 
-### Phase 3: Make it a product
-- [ ] Real blocklist file (adult, malware, phishing only) loaded from the app
-- [ ] Foreground service and notification so Android does not kill it
-- [ ] Restart after reboot, survive Wi-Fi and data switches
-- [ ] Honest status screen
-- [ ] Port the prototype UI design into Compose
+## How it works (V1)
+SHIELD starts Android's `VpnService`, but routes **only DNS lookups** into the app (not all traffic). For each website name:
+- on the blocklist: SHIELD answers "does not exist" (NXDOMAIN), so the page cannot load
+- not on the list: SHIELD forwards the lookup to the upstream DNS server (1.1.1.1) and returns the answer
 
-### Phase 4: Release
-- [ ] In-app disclosure (done in v0.1, review wording), privacy policy
-- [ ] AdMob banner on Personal mode only (test ads first)
-- [ ] Play listing and VPN declaration form with demo video
-- [ ] 14-day closed test with 12 testers, then production
+## Build (on the server, Docker)
+```
+./scripts/build.sh
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-### V1.5, V2 and later
-See the layer table above.
+## Rules we follow
+1. Blocklist is **adult, malware and phishing only**. Never ad or tracker domains (Google Play rejects VPNs that interfere with ads).
+2. Wording is honest: "blocks known dangerous websites", never "fully protects your phone".
+3. Show an in-app disclosure and get a tap to accept before starting the VPN.
+4. Do not log or sell browsing data. Say so in the privacy policy.
+5. Prove each layer on a real phone before adding the next.
